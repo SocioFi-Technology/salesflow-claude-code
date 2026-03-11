@@ -1,5 +1,5 @@
 import { PrismaClient, Role, LeadStatus } from '@prisma/client'
-import bcrypt from 'bcrypt'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
@@ -75,15 +75,16 @@ async function main() {
   ]
 
   for (const ld of leadData) {
-    await prisma.lead.upsert({
-      where: { email: ld.email } as never,
-      update: {},
-      create: {
-        ...ld,
-        accountId: ld.company === 'Acme Corp' ? account.id : undefined,
-        assignedToId: rep.id,
-      },
-    })
+    const existing = await prisma.lead.findFirst({ where: { email: ld.email } })
+    if (!existing) {
+      await prisma.lead.create({
+        data: {
+          ...ld,
+          accountId: ld.company === 'Acme Corp' ? account.id : undefined,
+          assignedToId: rep.id,
+        },
+      })
+    }
   }
 
   console.log(`Seeded: admin=${admin.email}, rep=${rep.email}, account=${account.name}`)
