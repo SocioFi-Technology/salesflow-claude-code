@@ -1,0 +1,13 @@
+node_modules/
+data/
+dist/
+build/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+.turbo/
+coverage/
+.playwright/
+test-results/

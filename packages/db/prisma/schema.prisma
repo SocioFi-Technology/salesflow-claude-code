@@ -1,0 +1,289 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  MANAGER
+  REP
+  VIEWER
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum DealStage {
+  PROSPECTING
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  EMAIL
+  MEETING
+  TASK
+  STATUS_CHANGE
+  SCORE_CHANGE
+  AI_DRAFT
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+// ---------------------------------------------------------------------------
+// User & Auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(REP)
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  // Relations
+  assignedLeads  Lead[]       @relation("AssignedLeads")
+  assignedDeals  Deal[]       @relation("AssignedDeals")
+  activities     Activity[]
+  tasks          Task[]       @relation("TaskAssignee")
+  createdTasks   Task[]       @relation("TaskCreator")
+
+  @@index([email])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Account (Company)
+// ---------------------------------------------------------------------------
+
+model Account {
+  id        String   @id @default(cuid())
+  name      String
+  domain    String?  @unique
+  industry  String?
+  website   String?
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  leads     Lead[]
+  contacts  Contact[]
+  deals     Deal[]
+
+  @@index([name])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Contact
+// ---------------------------------------------------------------------------
+
+model Contact {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String   @unique
+  phone     String?
+  jobTitle  String?
+  accountId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  account   Account?  @relation(fields: [accountId], references: [id])
+  leads     Lead[]
+
+  @@index([email])
+  @@index([accountId])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Lead
+// ---------------------------------------------------------------------------
+
+model Lead {
+  id           String      @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  company      String?
+  jobTitle     String?
+  source       String?
+  status       LeadStatus  @default(NEW)
+  score        Int         @default(0)   // 0–100
+  assignedToId String?
+  accountId    String?
+  contactId    String?
+  formData     Json?       // raw form submission payload
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deletedAt    DateTime?
+
+  assignedTo   User?       @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  account      Account?    @relation(fields: [accountId], references: [id])
+  contact      Contact?    @relation(fields: [contactId], references: [id])
+  activities   Activity[]
+  deals        Deal[]
+  tasks        Task[]
+  aiDrafts     AiDraft[]
+
+  @@index([email])
+  @@index([status])
+  @@index([score])
+  @@index([assignedToId])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Deal
+// ---------------------------------------------------------------------------
+
+model Deal {
+  id                 String     @id @default(cuid())
+  title              String
+  value              Decimal    @default(0) @db.Decimal(15, 2)
+  currency           String     @default("USD")
+  stage              DealStage  @default(PROSPECTING)
+  probability        Int        @default(0)   // 0–100
+  leadId             String?
+  accountId          String?
+  assignedToId       String?
+  expectedCloseDate  DateTime?
+  closedAt           DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  deletedAt          DateTime?
+
+  lead         Lead?     @relation(fields: [leadId], references: [id])
+  account      Account?  @relation(fields: [accountId], references: [id])
+  assignedTo   User?     @relation("AssignedDeals", fields: [assignedToId], references: [id])
+  activities   Activity[]
+  tasks        Task[]
+
+  @@index([stage])
+  @@index([leadId])
+  @@index([assignedToId])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Activity (Notes, Calls, Emails, System events)
+// ---------------------------------------------------------------------------
+
+model Activity {
+  id        String       @id @default(cuid())
+  type      ActivityType
+  body      String?
+  metadata  Json?
+  leadId    String?
+  dealId    String?
+  userId    String?
+  createdAt DateTime     @default(now())
+
+  lead      Lead?     @relation(fields: [leadId], references: [id])
+  deal      Deal?     @relation(fields: [dealId], references: [id])
+  user      User?     @relation(fields: [userId], references: [id])
+
+  @@index([leadId])
+  @@index([dealId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Task
+// ---------------------------------------------------------------------------
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(PENDING)
+  dueAt       DateTime?
+  leadId      String?
+  dealId      String?
+  assigneeId  String?
+  creatorId   String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  lead      Lead?  @relation(fields: [leadId], references: [id])
+  deal      Deal?  @relation(fields: [dealId], references: [id])
+  assignee  User?  @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator   User?  @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  @@index([assigneeId])
+  @@index([leadId])
+  @@index([dueAt])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// AI Draft (follow-up emails, summaries — NEVER auto-sent)
+// ---------------------------------------------------------------------------
+
+model AiDraft {
+  id         String   @id @default(cuid())
+  leadId     String
+  prompt     String
+  draft      String
+  sentAt     DateTime?   // null = not yet sent; set only after explicit human action
+  createdAt  DateTime @default(now())
+
+  lead       Lead     @relation(fields: [leadId], references: [id])
+
+  @@index([leadId])
+}
+
+// ---------------------------------------------------------------------------
+// Web Form (embed config)
+// ---------------------------------------------------------------------------
+
+model WebForm {
+  id        String   @id @default(cuid())
+  name      String
+  fields    Json     // ordered list of field configs
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  @@index([active])
+}
