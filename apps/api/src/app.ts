@@ -2,10 +2,11 @@ import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import jwt from '@fastify/jwt'
+import multipart from '@fastify/multipart'
 import rateLimit from '@fastify/rate-limit'
 import { healthRoutes } from './routes/health.js'
 import { authRoutes } from './routes/auth.js'
-import { leadRoutes } from './routes/leads.js'
+import { leadRoutes } from './modules/leads/leads.routes.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -24,6 +25,7 @@ export async function buildApp() {
     credentials: true,
   })
   await app.register(rateLimit, { max: 200, timeWindow: '1 minute' })
+  await app.register(multipart)
 
   // Auth
   await app.register(jwt, {
