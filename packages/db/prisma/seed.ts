@@ -1,4 +1,4 @@
-import { PrismaClient, Role, LeadStatus } from '@prisma/client'
+import { PrismaClient, Role, LeadStatus, LeadSource, AccountSize } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
@@ -12,8 +12,9 @@ async function main() {
     update: {},
     create: {
       email: 'admin@salesflow.dev',
-      passwordHash: await bcrypt.hash('Admin1234!', 12),
-      name: 'Admin User',
+      password: await bcrypt.hash('Admin1234!', 12),
+      firstName: 'Admin',
+      lastName: 'User',
       role: Role.ADMIN,
     },
   })
@@ -24,8 +25,9 @@ async function main() {
     update: {},
     create: {
       email: 'rep@salesflow.dev',
-      passwordHash: await bcrypt.hash('Rep12345!', 12),
-      name: 'Sales Rep',
+      password: await bcrypt.hash('Rep12345!', 12),
+      firstName: 'Sales',
+      lastName: 'Rep',
       role: Role.REP,
     },
   })
@@ -39,8 +41,48 @@ async function main() {
       domain: 'acme.com',
       industry: 'Technology',
       website: 'https://acme.com',
+      size: AccountSize.MEDIUM,
     },
   })
+
+  // Sample contact with email
+  let contact = await prisma.contact.findFirst({
+    where: { emails: { some: { email: 'alice@acme.com' } } },
+  })
+  if (!contact) {
+    contact = await prisma.contact.create({
+      data: {
+        firstName: 'Alice',
+        lastName: 'Johnson',
+        jobTitle: 'VP Engineering',
+        accountId: account.id,
+        emails: {
+          create: { email: 'alice@acme.com', isPrimary: true },
+        },
+      },
+    })
+  }
+
+  // Sample pipeline
+  let pipeline = await prisma.pipeline.findFirst({ where: { isDefault: true } })
+  if (!pipeline) {
+    pipeline = await prisma.pipeline.create({
+      data: {
+        name: 'Default Pipeline',
+        isDefault: true,
+        stages: {
+          create: [
+            { name: 'Prospecting', probability: 10, order: 1, color: '#94a3b8' },
+            { name: 'Qualification', probability: 25, order: 2, color: '#60a5fa' },
+            { name: 'Proposal', probability: 50, order: 3, color: '#f59e0b' },
+            { name: 'Negotiation', probability: 75, order: 4, color: '#f97316' },
+            { name: 'Closed Won', probability: 100, order: 5, color: '#22c55e' },
+            { name: 'Closed Lost', probability: 0, order: 6, color: '#ef4444' },
+          ],
+        },
+      },
+    })
+  }
 
   // Sample leads
   const leadData = [
@@ -50,7 +92,7 @@ async function main() {
       email: 'alice@acme.com',
       company: 'Acme Corp',
       jobTitle: 'VP Engineering',
-      source: 'Website',
+      source: LeadSource.WEBSITE,
       status: LeadStatus.QUALIFIED,
       score: 82,
     },
@@ -59,7 +101,7 @@ async function main() {
       lastName: 'Smith',
       email: 'bob@example.com',
       company: 'Example Inc',
-      source: 'Cold Outreach',
+      source: LeadSource.COLD_OUTREACH,
       status: LeadStatus.NEW,
       score: 35,
     },
@@ -68,7 +110,7 @@ async function main() {
       lastName: 'White',
       email: 'carol@demo.io',
       company: 'Demo IO',
-      source: 'Referral',
+      source: LeadSource.REFERRAL,
       status: LeadStatus.CONTACTED,
       score: 61,
     },
@@ -81,13 +123,14 @@ async function main() {
         data: {
           ...ld,
           accountId: ld.company === 'Acme Corp' ? account.id : undefined,
+          contactId: ld.email === 'alice@acme.com' ? contact.id : undefined,
           assignedToId: rep.id,
         },
       })
     }
   }
 
-  console.log(`Seeded: admin=${admin.email}, rep=${rep.email}, account=${account.name}`)
+  console.log(`Seeded: admin=${admin.email}, rep=${rep.email}, account=${account.name}, pipeline=${pipeline.name}`)
 }
 
 main()

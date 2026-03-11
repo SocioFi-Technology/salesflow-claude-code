@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm --filter @salesflow/db migrate:dev -- --name init)",
+      "Bash(npx prisma:*)",
+      "Bash(PRISMA_HIDE_UPDATE_MESSAGE=true npx prisma db push)",
+      "Bash(node -e \":*)",
+      "Bash(pnpm db:seed)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm --filter @salesflow/db add -D @types/node)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "postgres",
+    "filesystem",
+    "sequential-thinking",
+    "context7",
+    "github",
+    "playwright"
+  ]
+}
