@@ -4,6 +4,7 @@ import helmet from '@fastify/helmet'
 import jwt from '@fastify/jwt'
 import rateLimit from '@fastify/rate-limit'
 import { healthRoutes } from './routes/health.js'
+import { authRoutes } from './routes/auth.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -30,6 +31,7 @@ export async function buildApp() {
 
   // Routes
   await app.register(healthRoutes, { prefix: '/api' })
+  await app.register(authRoutes, { prefix: '/api/auth' })
 
   // Global error handler — uniform { data, error } envelope
   app.setErrorHandler((error, _req, reply) => {
