@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@salesflow/db'
 import { LoginSchema, RegisterSchema } from '@salesflow/shared'
-import { authenticate } from '../plugins/authenticate.js'
+import { requireAuth } from '../plugins/authenticate.js'
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   // POST /api/auth/register
@@ -14,7 +14,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         error: result.error.errors[0]?.message ?? 'Validation error',
       })
     }
-    const { email, password, firstName, lastName } = result.data
+    const { email, password, firstName, lastName, role } = result.data
 
     const exists = await prisma.user.findUnique({ where: { email } })
     if (exists) {
@@ -23,7 +23,13 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
 
     const hashed = await bcrypt.hash(password, 12)
     const user = await prisma.user.create({
-      data: { email, password: hashed, firstName, lastName },
+      data: {
+        email,
+        password: hashed,
+        firstName,
+        lastName,
+        ...(role ? { role } : {}),
+      },
       select: {
         id: true,
         email: true,
@@ -36,7 +42,10 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       },
     })
 
-    const token = app.jwt.sign({ sub: user.id, email: user.email, role: user.role })
+    const token = app.jwt.sign(
+      { sub: user.id, email: user.email, role: user.role },
+      { expiresIn: '7d' },
+    )
 
     return reply.code(201).send({ data: { token, user }, error: null })
   })
@@ -91,7 +100,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
   })
 
   // GET /api/auth/me
-  app.get('/me', { preHandler: [authenticate] }, async (request) => {
+  app.get('/me', { preHandler: [requireAuth] }, async (request) => {
     const user = await prisma.user.findUnique({
       where: { id: request.user.sub },
       select: {

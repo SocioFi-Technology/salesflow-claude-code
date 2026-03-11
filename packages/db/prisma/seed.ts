@@ -6,13 +6,16 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('Seeding database...')
 
-  // Admin user
+  const adminPassword = await bcrypt.hash('Admin123!', 12)
+  const repPassword = await bcrypt.hash('Rep12345!', 12)
+
+  // Admin user — idempotent: always sync password so credentials stay predictable
   const admin = await prisma.user.upsert({
     where: { email: 'admin@salesflow.dev' },
-    update: {},
+    update: { password: adminPassword },
     create: {
       email: 'admin@salesflow.dev',
-      password: await bcrypt.hash('Admin1234!', 12),
+      password: adminPassword,
       firstName: 'Admin',
       lastName: 'User',
       role: Role.ADMIN,
@@ -22,10 +25,10 @@ async function main() {
   // Rep user
   const rep = await prisma.user.upsert({
     where: { email: 'rep@salesflow.dev' },
-    update: {},
+    update: { password: repPassword },
     create: {
       email: 'rep@salesflow.dev',
-      password: await bcrypt.hash('Rep12345!', 12),
+      password: repPassword,
       firstName: 'Sales',
       lastName: 'Rep',
       role: Role.REP,
