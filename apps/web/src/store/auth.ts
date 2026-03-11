@@ -1,22 +1,4 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import type { User } from '@salesflow/shared'
-
-interface AuthState {
-  token: string | null
-  user: User | null
-  setAuth: (token: string, user: User) => void
-  clearAuth: () => void
-}
-
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
-      token: null,
-      user: null,
-      setAuth: (token, user) => set({ token, user }),
-      clearAuth: () => set({ token: null, user: null }),
-    }),
-    { name: 'salesflow-auth' },
-  ),
-)
+// Auth state is now managed by AuthContext (src/context/AuthContext.tsx).
+// This file is kept as a placeholder to avoid breaking any lingering imports
+// during migration. Remove once all imports are updated.
+export {}

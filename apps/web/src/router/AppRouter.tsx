@@ -1,0 +1,32 @@
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { ProtectedRoute } from '../components/ProtectedRoute'
+import { AppShell } from '../components/AppShell'
+import LoginPage from '../pages/LoginPage'
+import DashboardPage from '../pages/DashboardPage'
+import LeadsPage from '../pages/LeadsPage'
+import PipelinePage from '../pages/PipelinePage'
+import ContactsPage from '../pages/ContactsPage'
+import TasksPage from '../pages/TasksPage'
+
+export function AppRouter() {
+  return (
+    <Routes>
+      {/* Public */}
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Protected — wrapped in AppShell (sidebar + layout) */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/leads" element={<LeadsPage />} />
+          <Route path="/pipeline" element={<PipelinePage />} />
+          <Route path="/contacts" element={<ContactsPage />} />
+          <Route path="/tasks" element={<TasksPage />} />
+        </Route>
+      </Route>
+
+      {/* Catch-all → dashboard */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  )
+}
