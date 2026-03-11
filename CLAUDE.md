@@ -36,7 +36,7 @@ salesflow/
 ## Build Sequence (tick off as done)
 [x] S1: Setup + monorepo + Docker + DB schema + migrations
 [x] S2: Auth (API + frontend)
-[ ] S3: Lead Capture backend
+[x] S3: Lead Capture backend
 [ ] S4: Lead Capture frontend
 [ ] S5: Web form embed
 [ ] S6: Contact + Account management

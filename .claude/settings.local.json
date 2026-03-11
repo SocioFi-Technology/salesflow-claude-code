@@ -10,7 +10,9 @@
       "Bash(pnpm --filter @salesflow/db add -D @types/node)",
       "Bash(pnpm install:*)",
       "mcp__filesystem__write_file",
-      "Bash(node -e \"const p = require\\(''''./apps/web/package.json''''\\); console.log\\(JSON.stringify\\({deps: p.dependencies, devDeps: p.devDependencies}, null, 2\\)\\)\")"
+      "Bash(node -e \"const p = require\\(''''./apps/web/package.json''''\\); console.log\\(JSON.stringify\\({deps: p.dependencies, devDeps: p.devDependencies}, null, 2\\)\\)\")",
+      "mcp__filesystem__edit_file",
+      "Bash(pnpm --filter @salesflow/api typecheck)"
     ]
   },
   "enabledMcpjsonServers": [
