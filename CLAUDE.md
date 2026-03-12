@@ -41,7 +41,7 @@ salesflow/
 [x] S5: Web form embed
 [x] S6: Contact + Account management
 [x] S7: Pipeline backend
-[ ] S8: Pipeline Kanban frontend
+[x] S8: Pipeline Kanban frontend
 [ ] S9: Deal records + deal detail page
 [ ] S10: Notes + Activity timeline
 [ ] S11: Tasks + Reminders
