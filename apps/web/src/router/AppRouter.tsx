@@ -6,6 +6,7 @@ import DashboardPage from '../pages/DashboardPage'
 import LeadsPage from '../pages/LeadsPage'
 import LeadDetailPage from '../pages/LeadDetailPage'
 import PipelinePage from '../pages/PipelinePage'
+import DealDetailPage from '../pages/DealDetailPage'
 import ContactsPage from '../pages/ContactsPage'
 import ContactDetailPage from '../pages/ContactDetailPage'
 import AccountsPage from '../pages/AccountsPage'
@@ -30,6 +31,7 @@ export function AppRouter() {
           <Route path="/leads" element={<LeadsPage />} />
           <Route path="/leads/:id" element={<LeadDetailPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
+          <Route path="/deals/:id" element={<DealDetailPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/contacts/:id" element={<ContactDetailPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
