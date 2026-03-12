@@ -12,6 +12,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Leads', to: '/leads' },
   { label: 'Pipeline', to: '/pipeline' },
   { label: 'Contacts', to: '/contacts' },
+  { label: 'Accounts', to: '/accounts' },
   { label: 'Tasks', to: '/tasks' },
   { label: 'Forms', to: '/forms', adminOnly: true },
 ]

@@ -7,6 +7,9 @@ import LeadsPage from '../pages/LeadsPage'
 import LeadDetailPage from '../pages/LeadDetailPage'
 import PipelinePage from '../pages/PipelinePage'
 import ContactsPage from '../pages/ContactsPage'
+import ContactDetailPage from '../pages/ContactDetailPage'
+import AccountsPage from '../pages/AccountsPage'
+import AccountDetailPage from '../pages/AccountDetailPage'
 import TasksPage from '../pages/TasksPage'
 import FormsPage from '../pages/FormsPage'
 import EmbedFormPage from '../pages/EmbedFormPage'
@@ -28,6 +31,9 @@ export function AppRouter() {
           <Route path="/leads/:id" element={<LeadDetailPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/contacts" element={<ContactsPage />} />
+          <Route path="/contacts/:id" element={<ContactDetailPage />} />
+          <Route path="/accounts" element={<AccountsPage />} />
+          <Route path="/accounts/:id" element={<AccountDetailPage />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/forms" element={<FormsPage />} />
         </Route>

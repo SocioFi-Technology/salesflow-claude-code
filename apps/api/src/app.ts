@@ -11,6 +11,8 @@ import { formRoutes } from './modules/forms/forms.routes.js'
 import { formPublicRoutes } from './modules/forms/forms.public.routes.js'
 import { publicRoutes } from './modules/public/public.routes.js'
 import { embedRoutes } from './modules/public/embed.routes.js'
+import { contactRoutes } from './modules/contacts/contacts.routes.js'
+import { accountRoutes } from './modules/accounts/accounts.routes.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -49,6 +51,8 @@ export async function buildApp() {
   await app.register(leadRoutes, { prefix: '/api/leads' })
   await app.register(formRoutes, { prefix: '/api/forms' })
   await app.register(formPublicRoutes, { prefix: '/api/public/forms' })
+  await app.register(contactRoutes, { prefix: '/api/contacts' })
+  await app.register(accountRoutes, { prefix: '/api/accounts' })
 
   // Public embed routes (no auth, CORS *)
   await app.register(publicRoutes, { prefix: '/public' })
