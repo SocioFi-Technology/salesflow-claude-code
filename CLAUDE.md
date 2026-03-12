@@ -37,7 +37,7 @@ salesflow/
 [x] S1: Setup + monorepo + Docker + DB schema + migrations
 [x] S2: Auth (API + frontend)
 [x] S3: Lead Capture backend
-[ ] S4: Lead Capture frontend
+[x] S4: Lead Capture frontend
 [ ] S5: Web form embed
 [ ] S6: Contact + Account management
 [ ] S7: Pipeline backend

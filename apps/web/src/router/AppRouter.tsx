@@ -4,6 +4,7 @@ import { AppShell } from '../components/AppShell'
 import LoginPage from '../pages/LoginPage'
 import DashboardPage from '../pages/DashboardPage'
 import LeadsPage from '../pages/LeadsPage'
+import LeadDetailPage from '../pages/LeadDetailPage'
 import PipelinePage from '../pages/PipelinePage'
 import ContactsPage from '../pages/ContactsPage'
 import TasksPage from '../pages/TasksPage'
@@ -19,6 +20,7 @@ export function AppRouter() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/leads" element={<LeadsPage />} />
+          <Route path="/leads/:id" element={<LeadDetailPage />} />
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/tasks" element={<TasksPage />} />
