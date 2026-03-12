@@ -9,6 +9,8 @@ import { authRoutes } from './routes/auth.js'
 import { leadRoutes } from './modules/leads/leads.routes.js'
 import { formRoutes } from './modules/forms/forms.routes.js'
 import { formPublicRoutes } from './modules/forms/forms.public.routes.js'
+import { publicRoutes } from './modules/public/public.routes.js'
+import { embedRoutes } from './modules/public/embed.routes.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -24,6 +26,8 @@ export async function buildApp() {
   await app.register(helmet, {
     // Allow the embed page to load in iframes on external domains
     crossOriginEmbedderPolicy: false,
+    // Disable CSP globally — public HTML pages need inline scripts for the form
+    contentSecurityPolicy: false,
   })
   await app.register(cors, {
     // Accept all origins: public embed endpoints need *, authed endpoints
@@ -45,6 +49,10 @@ export async function buildApp() {
   await app.register(leadRoutes, { prefix: '/api/leads' })
   await app.register(formRoutes, { prefix: '/api/forms' })
   await app.register(formPublicRoutes, { prefix: '/api/public/forms' })
+
+  // Public embed routes (no auth, CORS *)
+  await app.register(publicRoutes, { prefix: '/public' })
+  await app.register(embedRoutes)           // serves GET /embed.js at root level
 
   // Global error handler — uniform { data, error } envelope
   app.setErrorHandler((error, _req, reply) => {
