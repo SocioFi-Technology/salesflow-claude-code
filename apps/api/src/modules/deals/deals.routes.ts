@@ -9,6 +9,7 @@ import {
   moveDealStage,
   softDeleteDeal,
 } from './deals.service.js'
+import { scoringEmitter } from '../scoring/scoring.service.js'
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -121,7 +122,8 @@ export const dealRoutes: FastifyPluginAsync = async (app) => {
     }
     const { id: userId } = (request as { user: { id: string } }).user
     try {
-      const deal = await moveDealStage(id, result.data.stageId, userId)
+      const { deal, leadId } = await moveDealStage(id, result.data.stageId, userId)
+      if (leadId) scoringEmitter.emit('score:lead', leadId)
       return reply.send({ data: deal, error: null })
     } catch (e) {
       return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })

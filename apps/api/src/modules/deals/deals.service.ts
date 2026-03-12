@@ -253,6 +253,7 @@ export async function moveDealStage(
       where:  { id, deletedAt: null },
       select: {
         id:         true,
+        leadId:     true,
         stage:      { select: { id: true, name: true } },
         pipelineId: true,
       },
@@ -299,10 +300,11 @@ export async function moveDealStage(
     }),
   ])
 
-  return prisma.deal.findUnique({
+  const updated = await prisma.deal.findUnique({
     where:  { id },
     select: DEAL_SELECT,
   })
+  return { deal: updated, leadId: deal.leadId }
 }
 
 // ---------------------------------------------------------------------------

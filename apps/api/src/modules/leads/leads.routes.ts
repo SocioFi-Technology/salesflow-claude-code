@@ -9,7 +9,9 @@ import {
   updateLead,
   softDeleteLead,
   importLeads,
+  overrideLeadScore,
 } from './leads.service.js'
+import { calculateLeadScore } from '../scoring/scoring.service.js'
 
 // ---------------------------------------------------------------------------
 // Query / body schemas
@@ -169,6 +171,37 @@ export const leadRoutes: FastifyPluginAsync = async (app) => {
     try {
       await softDeleteLead(id, request.user)
       return reply.code(204).send()
+    } catch (e) {
+      return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
+    }
+  })
+
+  // ── PUT /api/leads/:id/score  (manual override) ───────────────────────────
+  const ScoreOverrideSchema = z.object({
+    score:  z.number().int().min(0).max(100),
+    reason: z.string().max(1000).optional(),
+  })
+
+  app.put('/:id/score', async (request, reply) => {
+    const { id } = request.params as { id: string }
+    const result = ScoreOverrideSchema.safeParse(request.body)
+    if (!result.success) {
+      return reply.code(400).send({ data: null, error: result.error.errors[0]?.message })
+    }
+    try {
+      const lead = await overrideLeadScore(id, result.data.score, result.data.reason, request.user.sub)
+      return { data: lead, error: null }
+    } catch (e) {
+      return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
+    }
+  })
+
+  // ── GET /api/leads/:id/score-breakdown ────────────────────────────────────
+  app.get('/:id/score-breakdown', async (request, reply) => {
+    const { id } = request.params as { id: string }
+    try {
+      const breakdown = await calculateLeadScore(id)
+      return { data: breakdown, error: null }
     } catch (e) {
       return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
     }

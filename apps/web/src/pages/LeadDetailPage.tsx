@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
 // ---------- Types ----------
+
+interface ScoreBreakdown {
+  profile:    number
+  engagement: number
+  recency:    number
+  pipeline:   number
+  total:      number
+}
 
 interface Activity {
   id: string
@@ -86,6 +94,8 @@ export default function LeadDetailPage() {
   const [lead, setLead] = useState<LeadDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState<string | null>(null)
+  const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null)
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState<EditForm>({
@@ -131,6 +141,32 @@ export default function LeadDetailPage() {
 
   useEffect(() => {
     if (id) fetchLead()
+  }, [id])
+
+  // Silently refresh score + breakdown every 30 s to pick up async recalculations
+  useEffect(() => {
+    if (!id) return
+
+    async function refreshScore() {
+      try {
+        const [leadRes, bdRes] = await Promise.all([
+          api.get<{ data: (LeadDetail & { temperature: string }) | null; error: string | null }>(`/leads/${id}`),
+          api.get<{ data: ScoreBreakdown | null; error: string | null }>(`/leads/${id}/score-breakdown`),
+        ])
+        // API returns lead directly in data (flat, not nested)
+        if (leadRes.data.data) {
+          const l = leadRes.data.data
+          setLead((prev) => prev ? { ...prev, score: l.score, temperature: l.temperature as LeadDetail['temperature'] } : prev)
+        }
+        if (bdRes.data.data) setBreakdown(bdRes.data.data)
+      } catch { /* ignore — background poll */ }
+    }
+
+    refreshScore() // fetch breakdown immediately on mount
+    pollRef.current = setInterval(refreshScore, 30_000)
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current)
+    }
   }, [id])
 
   async function handleSave() {
@@ -406,6 +442,41 @@ export default function LeadDetailPage() {
             )}
             {lead.account && (
               <ReadField label="Account" value={lead.account.name} />
+            )}
+          </div>
+
+          {/* Score Breakdown */}
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm px-5 py-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Score Breakdown</h2>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${TEMP_STYLES[lead.temperature] ?? 'bg-gray-100 text-gray-600'}`}>
+                {TEMP_EMOJI[lead.temperature]}{lead.score}
+              </span>
+            </div>
+            {breakdown ? (
+              <div className="space-y-2">
+                {([
+                  { label: 'Profile',    value: breakdown.profile,    max: 20 },
+                  { label: 'Engagement', value: breakdown.engagement, max: 35 },
+                  { label: 'Recency',    value: breakdown.recency,    max: 25 },
+                  { label: 'Pipeline',   value: breakdown.pipeline,   max: 20 },
+                ] as const).map(({ label, value, max }) => (
+                  <div key={label}>
+                    <div className="flex justify-between mb-0.5">
+                      <span className="text-xs text-gray-500">{label}</span>
+                      <span className="text-xs font-medium text-gray-700">{value}/{max}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                        style={{ width: `${Math.round((value / max) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs text-gray-400">Loading…</div>
             )}
           </div>
 

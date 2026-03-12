@@ -85,6 +85,17 @@ function buildMetadata(input: Omit<CreateActivityInput | UpdateActivityInput, 't
 }
 
 // ---------------------------------------------------------------------------
+// getActivityRef — lightweight lookup used by routes for scoring triggers
+// ---------------------------------------------------------------------------
+
+export async function getActivityRef(id: string) {
+  return prisma.activity.findFirst({
+    where:  { id, deletedAt: null },
+    select: { relatedId: true, relatedType: true },
+  })
+}
+
+// ---------------------------------------------------------------------------
 // listActivities
 // ---------------------------------------------------------------------------
 

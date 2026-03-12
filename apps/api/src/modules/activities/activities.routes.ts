@@ -6,7 +6,9 @@ import {
   createActivity,
   updateActivity,
   softDeleteActivity,
+  getActivityRef,
 } from './activities.service.js'
+import { scoringEmitter } from '../scoring/scoring.service.js'
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -83,6 +85,10 @@ export const activityRoutes: FastifyPluginAsync = async (app) => {
     const { id: userId } = (request as { user: { id: string } }).user
     try {
       const activity = await createActivity(result.data, userId)
+      // Trigger async rescore when an activity is logged against a lead
+      if (result.data.relatedType === 'LEAD') {
+        scoringEmitter.emit('score:lead', result.data.relatedId)
+      }
       return reply.code(201).send({ data: activity, error: null })
     } catch (e) {
       return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
@@ -109,8 +115,12 @@ export const activityRoutes: FastifyPluginAsync = async (app) => {
   app.delete('/:id', async (request, reply) => {
     const { id } = request.params as { id: string }
     const { id: userId, role } = (request as { user: { id: string; role: string } }).user
+    const actRef = await getActivityRef(id)
     try {
       await softDeleteActivity(id, { id: userId, role })
+      if (actRef?.relatedType === 'LEAD') {
+        scoringEmitter.emit('score:lead', actRef.relatedId)
+      }
       return reply.code(204).send()
     } catch (e) {
       return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })

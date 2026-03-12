@@ -192,6 +192,40 @@ export async function updateLead(
 }
 
 // ---------------------------------------------------------------------------
+// Override lead score (manual)
+// ---------------------------------------------------------------------------
+
+export async function overrideLeadScore(
+  id:     string,
+  score:  number,
+  reason: string | undefined,
+  userId: string,
+) {
+  const existing = await prisma.lead.findFirst({
+    where:  { id, deletedAt: null },
+    select: { id: true, score: true },
+  })
+  if (!existing) throw serviceError(404, 'Lead not found')
+
+  await prisma.$transaction([
+    prisma.lead.update({ where: { id }, data: { score } }),
+    prisma.activity.create({
+      data: {
+        type:        'SCORE_CHANGE',
+        relatedId:   id,
+        relatedType: 'LEAD',
+        userId,
+        body:        reason ?? null,
+        metadata:    { manualOverride: true, oldScore: existing.score, newScore: score },
+      },
+    }),
+  ])
+
+  const updated = await prisma.lead.findUnique({ where: { id } })
+  return withTemperature(updated!)
+}
+
+// ---------------------------------------------------------------------------
 // Soft delete
 // ---------------------------------------------------------------------------
 

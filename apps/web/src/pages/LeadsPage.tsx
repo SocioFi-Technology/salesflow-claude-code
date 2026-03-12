@@ -7,6 +7,14 @@ import ImportWizard from '../components/leads/ImportWizard'
 
 // ---------- Types ----------
 
+interface ScoreBreakdown {
+  profile:    number
+  engagement: number
+  recency:    number
+  pipeline:   number
+  total:      number
+}
+
 interface Lead {
   id: string
   firstName: string
@@ -45,16 +53,60 @@ function StatusBadge({ status }: { status: string }) {
   )
 }
 
-function ScoreBadge({ score, temperature }: { score: number; temperature: string }) {
+function ScoreBadge({ score, temperature, leadId }: { score: number; temperature: string; leadId: string }) {
   const styles: Record<string, string> = {
     HOT: 'bg-red-100 text-red-700',
     WARM: 'bg-amber-100 text-amber-700',
     COLD: 'bg-blue-100 text-blue-700',
   }
   const emoji: Record<string, string> = { HOT: '🔥', WARM: '☀️', COLD: '❄️' }
+
+  const [showTooltip, setShowTooltip] = useState(false)
+  const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null)
+  const cacheRef = useRef<ScoreBreakdown | null>(null)
+
+  async function handleMouseEnter() {
+    setShowTooltip(true)
+    if (cacheRef.current) return
+    try {
+      const res = await api.get<{ data: ScoreBreakdown | null; error: string | null }>(
+        `/leads/${leadId}/score-breakdown`,
+      )
+      if (res.data.data) {
+        cacheRef.current = res.data.data
+        setBreakdown(res.data.data)
+      }
+    } catch { /* ignore */ }
+  }
+
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${styles[temperature] ?? 'bg-gray-100 text-gray-600'}`}>
-      {emoji[temperature]}{score}
+    <span
+      className="relative"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={() => setShowTooltip(false)}
+    >
+      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium cursor-default ${styles[temperature] ?? 'bg-gray-100 text-gray-600'}`}>
+        {emoji[temperature]}{score}
+      </span>
+      {showTooltip && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 w-48 rounded-lg bg-gray-900 px-3 py-2 shadow-lg text-xs text-white pointer-events-none">
+          <div className="font-semibold mb-1.5 text-gray-200">Score Breakdown</div>
+          {breakdown ? (
+            <div className="space-y-1">
+              <div className="flex justify-between"><span className="text-gray-400">Profile</span><span>{breakdown.profile}/20</span></div>
+              <div className="flex justify-between"><span className="text-gray-400">Engagement</span><span>{breakdown.engagement}/35</span></div>
+              <div className="flex justify-between"><span className="text-gray-400">Recency</span><span>{breakdown.recency}/25</span></div>
+              <div className="flex justify-between"><span className="text-gray-400">Pipeline</span><span>{breakdown.pipeline}/20</span></div>
+              <div className="flex justify-between border-t border-gray-700 pt-1 mt-1 font-semibold">
+                <span>Total</span><span>{breakdown.total}/100</span>
+              </div>
+            </div>
+          ) : (
+            <div className="text-gray-400">Loading…</div>
+          )}
+          <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
+        </div>
+      )}
     </span>
   )
 }
@@ -379,7 +431,7 @@ export default function LeadsPage() {
                     {lead.source ? lead.source.replace(/_/g, ' ') : <span className="text-gray-300">—</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <ScoreBadge score={lead.score} temperature={lead.temperature} />
+                    <ScoreBadge score={lead.score} temperature={lead.temperature} leadId={lead.id} />
                   </td>
                   <td className="px-4 py-3 text-gray-600 text-xs">
                     {lead.assignedTo
