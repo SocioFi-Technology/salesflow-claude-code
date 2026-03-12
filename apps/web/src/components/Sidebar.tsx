@@ -6,6 +6,7 @@ interface NavItem {
   label: string
   to: string
   adminOnly?: boolean
+  superAdminOnly?: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -16,14 +17,17 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Accounts', to: '/accounts' },
   { label: 'Tasks', to: '/tasks' },
   { label: 'Forms', to: '/forms', adminOnly: true },
+  { label: '⚙ Settings', to: '/settings', superAdminOnly: true },
 ]
 
 export function Sidebar() {
   const { user, logout } = useAuth()
 
-  const visibleItems = NAV_ITEMS.filter(
-    (item) => !item.adminOnly || user?.role === 'ADMIN' || user?.role === 'MANAGER',
-  )
+  const visibleItems = NAV_ITEMS.filter((item) => {
+    if (item.superAdminOnly) return user?.role === 'ADMIN'
+    if (item.adminOnly) return user?.role === 'ADMIN' || user?.role === 'MANAGER'
+    return true
+  })
 
   return (
     <aside className="flex flex-col w-56 min-h-screen bg-gray-900 text-gray-100">

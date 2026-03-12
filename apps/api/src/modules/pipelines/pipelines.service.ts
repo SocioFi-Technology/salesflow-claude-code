@@ -21,6 +21,7 @@ const STAGE_SELECT = {
   order:       true,
   color:       true,
   slaDays:     true,
+  archivedAt:  true,
 } satisfies Prisma.StageSelect
 
 const PIPELINE_SELECT = {
@@ -128,5 +129,90 @@ export async function reorderStages(
   return prisma.pipeline.findUnique({
     where:  { id: pipelineId },
     select: PIPELINE_SELECT,
+  })
+}
+
+// ---------------------------------------------------------------------------
+// createStage
+// ---------------------------------------------------------------------------
+
+export async function createStage(
+  pipelineId: string,
+  data: {
+    name:        string
+    probability: number
+    order:       number
+    color?:      string | null
+    slaDays?:    number | null
+  },
+) {
+  const pipeline = await prisma.pipeline.findUnique({
+    where:  { id: pipelineId },
+    select: { id: true },
+  })
+  if (!pipeline) throw serviceError(404, 'Pipeline not found')
+
+  return prisma.stage.create({
+    data: {
+      pipelineId,
+      name:        data.name,
+      probability: data.probability,
+      order:       data.order,
+      color:       data.color   ?? null,
+      slaDays:     data.slaDays ?? null,
+    },
+    select: STAGE_SELECT,
+  })
+}
+
+// ---------------------------------------------------------------------------
+// updateStage
+// ---------------------------------------------------------------------------
+
+export async function updateStage(
+  pipelineId: string,
+  stageId:    string,
+  data: {
+    name?:        string
+    probability?: number
+    order?:       number
+    color?:       string | null
+    slaDays?:     number | null
+  },
+) {
+  const stage = await prisma.stage.findFirst({
+    where:  { id: stageId, pipelineId },
+    select: { id: true },
+  })
+  if (!stage) throw serviceError(404, 'Stage not found')
+
+  return prisma.stage.update({
+    where:  { id: stageId },
+    data:   {
+      ...(data.name        !== undefined && { name:        data.name }),
+      ...(data.probability !== undefined && { probability: data.probability }),
+      ...(data.order       !== undefined && { order:       data.order }),
+      ...(data.color       !== undefined && { color:       data.color }),
+      ...(data.slaDays     !== undefined && { slaDays:     data.slaDays }),
+    },
+    select: STAGE_SELECT,
+  })
+}
+
+// ---------------------------------------------------------------------------
+// archiveStage  (soft-archive — preserves FK refs from existing deals)
+// ---------------------------------------------------------------------------
+
+export async function archiveStage(pipelineId: string, stageId: string) {
+  const stage = await prisma.stage.findFirst({
+    where:  { id: stageId, pipelineId },
+    select: { id: true },
+  })
+  if (!stage) throw serviceError(404, 'Stage not found')
+
+  return prisma.stage.update({
+    where:  { id: stageId },
+    data:   { archivedAt: new Date() },
+    select: STAGE_SELECT,
   })
 }

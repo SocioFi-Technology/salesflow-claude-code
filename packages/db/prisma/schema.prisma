@@ -123,6 +123,7 @@ model User {
   assignedTasks Task[]         @relation("TaskAssignee")
   createdTasks  Task[]         @relation("TaskCreator")
   aiDrafts      AIDraft[]
+  apiKeys       ApiKey[]
   forms         Form[]         @relation("FormAssignTo")
   notifications Notification[]
 
@@ -249,13 +250,14 @@ model Pipeline {
 }
 
 model Stage {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   pipelineId  String
   name        String
-  probability Int      @default(0)   // 0–100
+  probability Int       @default(0)   // 0–100
   order       Int
   color       String?
   slaDays     Int?
+  archivedAt  DateTime?
 
   pipeline Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
   deals    Deal[]
@@ -417,5 +419,35 @@ model AIDraft {
   user User? @relation(fields: [userId], references: [id])
 
   @@index([relatedId, relatedType])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Settings (generic key-value config store)
+// ---------------------------------------------------------------------------
+
+model Settings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// ApiKey (hashed API keys for external integrations)
+// ---------------------------------------------------------------------------
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyPrefix  String    @unique
+  keyHash    String
+  userId     String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }

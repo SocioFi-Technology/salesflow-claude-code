@@ -14,6 +14,7 @@ import AccountDetailPage from '../pages/AccountDetailPage'
 import TasksPage from '../pages/TasksPage'
 import FormsPage from '../pages/FormsPage'
 import EmbedFormPage from '../pages/EmbedFormPage'
+import SettingsPage from '../pages/SettingsPage'
 
 export function AppRouter() {
   return (
@@ -38,6 +39,13 @@ export function AppRouter() {
           <Route path="/accounts/:id" element={<AccountDetailPage />} />
           <Route path="/tasks" element={<TasksPage />} />
           <Route path="/forms" element={<FormsPage />} />
+        </Route>
+      </Route>
+
+      {/* Admin-only */}
+      <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+        <Route element={<AppShell />}>
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 

@@ -5,6 +5,9 @@ import {
   listPipelines,
   createPipeline,
   reorderStages,
+  createStage,
+  updateStage,
+  archiveStage,
 } from './pipelines.service.js'
 
 // ---------------------------------------------------------------------------
@@ -32,6 +35,14 @@ const ReorderBodySchema = z.object({
       order: z.number().int().min(0),
     }),
   ).min(1),
+})
+
+const UpdateStageSchema = z.object({
+  name:        z.string().min(1).max(100).optional(),
+  probability: z.number().int().min(0).max(100).optional(),
+  order:       z.number().int().min(0).optional(),
+  color:       z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional().nullable(),
+  slaDays:     z.number().int().min(1).optional().nullable(),
 })
 
 function toStatusCode(e: unknown): number {
@@ -75,6 +86,47 @@ export const pipelineRoutes: FastifyPluginAsync = async (app) => {
     try {
       const pipeline = await reorderStages(id, result.data.stages)
       return reply.send({ data: pipeline, error: null })
+    } catch (e) {
+      return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
+    }
+  })
+
+  // ── POST /api/pipelines/:id/stages ────────────────────────────────────────
+  app.post('/:id/stages', async (request, reply) => {
+    const { id }  = request.params as { id: string }
+    const result  = StageInputSchema.safeParse(request.body)
+    if (!result.success) {
+      return reply.code(400).send({ data: null, error: result.error.errors[0]?.message })
+    }
+    try {
+      const stage = await createStage(id, result.data)
+      return reply.code(201).send({ data: stage, error: null })
+    } catch (e) {
+      return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
+    }
+  })
+
+  // ── PUT /api/pipelines/:id/stages/:stageId ────────────────────────────────
+  app.put('/:id/stages/:stageId', async (request, reply) => {
+    const { id, stageId } = request.params as { id: string; stageId: string }
+    const result          = UpdateStageSchema.safeParse(request.body)
+    if (!result.success) {
+      return reply.code(400).send({ data: null, error: result.error.errors[0]?.message })
+    }
+    try {
+      const stage = await updateStage(id, stageId, result.data)
+      return reply.send({ data: stage, error: null })
+    } catch (e) {
+      return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
+    }
+  })
+
+  // ── DELETE /api/pipelines/:id/stages/:stageId  (soft-archive) ────────────
+  app.delete('/:id/stages/:stageId', async (request, reply) => {
+    const { id, stageId } = request.params as { id: string; stageId: string }
+    try {
+      const stage = await archiveStage(id, stageId)
+      return reply.send({ data: stage, error: null })
     } catch (e) {
       return reply.code(toStatusCode(e)).send({ data: null, error: (e as Error).message })
     }
