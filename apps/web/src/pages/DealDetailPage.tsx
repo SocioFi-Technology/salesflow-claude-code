@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { ActivityTimeline } from '../components/common/ActivityTimeline'
 import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../components/common/LogActivityModal'
+import { TaskPanel } from '../components/common/TaskPanel'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -803,22 +804,9 @@ export default function DealDetailPage() {
             <p className="mt-1.5 text-xs text-center text-gray-400">Coming in S15</p>
           </div>
 
-          {/* Tasks — stub for S11 */}
+          {/* Tasks */}
           <div className="rounded-xl border border-gray-200 bg-white shadow-sm px-5 py-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Tasks</h2>
-              <button
-                disabled
-                className="text-xs font-medium text-indigo-400 cursor-not-allowed"
-                title="Coming in S11"
-              >
-                + Add Task
-              </button>
-            </div>
-            <div className="flex flex-col items-center justify-center py-5 text-center">
-              <p className="text-sm text-gray-400">No tasks yet</p>
-              <p className="text-xs text-gray-300 mt-0.5">Coming in S11</p>
-            </div>
+            <TaskPanel relatedId={deal.id} relatedType="DEAL" />
           </div>
 
           {/* Metadata */}

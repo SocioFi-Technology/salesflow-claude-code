@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { NotificationBell } from './common/NotificationBell'
 
 interface NavItem {
   label: string
@@ -26,9 +27,10 @@ export function Sidebar() {
 
   return (
     <aside className="flex flex-col w-56 min-h-screen bg-gray-900 text-gray-100">
-      {/* Logo */}
-      <div className="px-5 py-5 border-b border-gray-700">
+      {/* Logo + bell */}
+      <div className="px-5 py-4 border-b border-gray-700 flex items-center justify-between">
         <span className="text-lg font-semibold tracking-tight">SalesFlow</span>
+        <NotificationBell />
       </div>
 
       {/* Navigation */}

@@ -1,5 +1,5 @@
-import { prisma } from '../../lib/prisma.js'
-import type { ActivityType, ActivityDirection, RelatedType, Prisma } from '@prisma/client'
+import { prisma, Prisma } from '@salesflow/db'
+import type { ActivityType, ActivityDirection, RelatedType } from '@salesflow/db'
 
 // ---------------------------------------------------------------------------
 // Types

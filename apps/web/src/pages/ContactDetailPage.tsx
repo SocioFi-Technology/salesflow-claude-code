@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { ActivityTimeline } from '../components/common/ActivityTimeline'
+import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../components/common/LogActivityModal'
+import { TaskPanel } from '../components/common/TaskPanel'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -114,7 +116,7 @@ const inp =
 // Main page
 // ---------------------------------------------------------------------------
 
-type Tab = 'activity' | 'deals' | 'notes'
+type Tab = 'activity' | 'deals' | 'notes' | 'tasks'
 
 export default function ContactDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -135,6 +137,8 @@ export default function ContactDetailPage() {
   const [activeTab, setActiveTab] = useState<Tab>('activity')
   const [noteText, setNoteText] = useState('')
   const [savingNote, setSavingNote] = useState(false)
+  const [logModal, setLogModal] = useState<LogType | null>(null)
+  const [activityKey, setActivityKey] = useState(0)
 
   // tag management
   const [newTag, setNewTag] = useState('')
@@ -479,8 +483,8 @@ export default function ContactDetailPage() {
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden">
             {/* Tab bar */}
-            <div className="flex border-b border-gray-100">
-              {(['activity', 'deals', 'notes'] as Tab[]).map((tab) => (
+            <div className="flex border-b border-gray-100 flex-wrap">
+              {(['activity', 'tasks', 'deals', 'notes'] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -491,7 +495,7 @@ export default function ContactDetailPage() {
                       : 'text-gray-500 hover:text-gray-700',
                   ].join(' ')}
                 >
-                  {tab === 'activity' ? 'Activity Timeline' : tab === 'deals' ? 'Linked Deals' : 'Notes'}
+                  {tab === 'activity' ? 'Activity' : tab === 'tasks' ? 'Tasks' : tab === 'deals' ? 'Deals' : 'Notes'}
                 </button>
               ))}
             </div>
@@ -499,7 +503,25 @@ export default function ContactDetailPage() {
             <div className="px-5 py-5">
               {/* Activity Timeline tab */}
               {activeTab === 'activity' && (
-                <ActivityTimeline relatedId={contact.id} relatedType="CONTACT" />
+                <div className="space-y-4">
+                  {/* Log activity quick buttons */}
+                  <div className="flex flex-wrap gap-2">
+                    {(LOG_TYPES as readonly LogType[]).map((type) => {
+                      const meta = LOG_META[type]
+                      return (
+                        <button
+                          key={type}
+                          onClick={() => setLogModal(type)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 transition-colors"
+                        >
+                          <span>{meta.icon}</span>
+                          Log {meta.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <ActivityTimeline key={activityKey} relatedId={contact.id} relatedType="CONTACT" />
+                </div>
               )}
 
               {/* Linked Deals tab */}
@@ -532,6 +554,11 @@ export default function ContactDetailPage() {
                 </div>
               )}
 
+              {/* Tasks tab */}
+              {activeTab === 'tasks' && (
+                <TaskPanel relatedId={contact.id} relatedType="CONTACT" />
+              )}
+
               {/* Notes tab */}
               {activeTab === 'notes' && (
                 <div className="space-y-4">
@@ -562,6 +589,20 @@ export default function ContactDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Log Activity Modal */}
+      {logModal && (
+        <LogActivityModal
+          type={logModal}
+          relatedId={contact.id}
+          relatedType="CONTACT"
+          onClose={() => setLogModal(null)}
+          onLogged={() => {
+            setLogModal(null)
+            setActivityKey((k) => k + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

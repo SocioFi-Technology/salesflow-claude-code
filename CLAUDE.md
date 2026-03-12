@@ -44,7 +44,7 @@ salesflow/
 [x] S8: Pipeline Kanban frontend
 [x] S9: Deal records + deal detail page
 [x] S10: Notes + Activity timeline
-[ ] S11: Tasks + Reminders
+[x] S11: Tasks + Reminders
 [ ] S12: Dashboard backend
 [ ] S13: Dashboard frontend
 [ ] S14: AI Lead Scoring
