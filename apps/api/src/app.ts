@@ -15,6 +15,7 @@ import { contactRoutes } from './modules/contacts/contacts.routes.js'
 import { accountRoutes } from './modules/accounts/accounts.routes.js'
 import { pipelineRoutes } from './modules/pipelines/pipelines.routes.js'
 import { dealRoutes } from './modules/deals/deals.routes.js'
+import { activityRoutes } from './modules/activities/activities.routes.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -56,7 +57,8 @@ export async function buildApp() {
   await app.register(contactRoutes, { prefix: '/api/contacts' })
   await app.register(accountRoutes, { prefix: '/api/accounts' })
   await app.register(pipelineRoutes, { prefix: '/api/pipelines' })
-  await app.register(dealRoutes, { prefix: '/api/deals' })
+  await app.register(dealRoutes,     { prefix: '/api/deals'      })
+  await app.register(activityRoutes, { prefix: '/api/activities' })
 
   // Public embed routes (no auth, CORS *)
   await app.register(publicRoutes, { prefix: '/public' })

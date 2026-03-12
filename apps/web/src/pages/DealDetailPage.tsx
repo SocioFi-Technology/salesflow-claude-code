@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { ActivityTimeline } from '../components/common/ActivityTimeline'
+import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../components/common/LogActivityModal'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -122,125 +123,6 @@ function ChevronRight() {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Log modal
-// ---------------------------------------------------------------------------
-
-const LOG_TYPES = ['NOTE', 'CALL', 'EMAIL', 'MEETING'] as const
-type LogType = typeof LOG_TYPES[number]
-
-const LOG_META: Record<LogType, { icon: string; label: string }> = {
-  NOTE:    { icon: '📝', label: 'Note' },
-  CALL:    { icon: '📞', label: 'Call' },
-  EMAIL:   { icon: '✉️',  label: 'Email' },
-  MEETING: { icon: '🗓️', label: 'Meeting' },
-}
-
-interface LogModalProps {
-  type: LogType
-  dealId: string
-  onClose: () => void
-  onLogged: () => void
-}
-
-function LogModal({ type, dealId, onClose, onLogged }: LogModalProps) {
-  const [body, setBody] = useState('')
-  const [direction, setDirection] = useState<'OUTBOUND' | 'INBOUND'>('OUTBOUND')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  async function submit() {
-    if (!body.trim()) return
-    setSaving(true)
-    setError(null)
-    try {
-      await api.post('/activities', {
-        type,
-        body: body.trim(),
-        relatedId: dealId,
-        relatedType: 'DEAL',
-        ...(type === 'CALL' || type === 'EMAIL' ? { direction } : {}),
-      })
-      onLogged()
-    } catch (err: unknown) {
-      setError(
-        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Failed to save',
-      )
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const meta = LOG_META[type]
-
-  return (
-    <>
-      <div className="fixed inset-0 z-50 bg-black/30" onClick={onClose} />
-      <div className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl w-full max-w-md p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-gray-900">
-            {meta.icon} Log {meta.label}
-          </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">
-            ✕
-          </button>
-        </div>
-
-        {(type === 'CALL' || type === 'EMAIL') && (
-          <div className="flex gap-2 mb-3">
-            {(['OUTBOUND', 'INBOUND'] as const).map((d) => (
-              <button
-                key={d}
-                onClick={() => setDirection(d)}
-                className={[
-                  'px-3 py-1 text-xs rounded-full font-medium transition-colors',
-                  direction === d
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
-                ].join(' ')}
-              >
-                {d === 'OUTBOUND' ? '↗ Outbound' : '↙ Inbound'}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <textarea
-          autoFocus
-          rows={4}
-          className="block w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"
-          placeholder={type === 'NOTE' ? 'Add a note…' : `Log ${meta.label.toLowerCase()} details…`}
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && e.metaKey) submit() }}
-        />
-        {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
-
-        <div className="flex justify-end gap-2 mt-3">
-          <button
-            onClick={onClose}
-            className="px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={submit}
-            disabled={saving || !body.trim()}
-            className="px-4 py-1.5 text-xs font-medium bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {saving ? 'Saving…' : 'Save'}
-          </button>
-        </div>
-      </div>
-    </>
-  )
-}
 
 // ---------------------------------------------------------------------------
 // Contact picker (autocomplete)
@@ -963,9 +845,10 @@ export default function DealDetailPage() {
 
       {/* Log modal */}
       {logModal && (
-        <LogModal
+        <LogActivityModal
           type={logModal}
-          dealId={deal.id}
+          relatedId={deal.id}
+          relatedType="DEAL"
           onClose={() => setLogModal(null)}
           onLogged={() => {
             setLogModal(null)

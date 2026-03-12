@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { ActivityTimeline } from '../common/ActivityTimeline'
+import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../common/LogActivityModal'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -82,6 +83,7 @@ export function DealDetailPanel({ dealId, onClose, onUpdate }: Props) {
   const [noteText, setNoteText] = useState('')
   const [savingNote, setSavingNote] = useState(false)
   const [noteKey, setNoteKey]   = useState(0)   // bumped to re-fetch timeline
+  const [logModal, setLogModal] = useState<LogType | null>(null)
 
   const fetchDeal = useCallback(async () => {
     setLoading(true)
@@ -219,6 +221,20 @@ export function DealDetailPanel({ dealId, onClose, onUpdate }: Props) {
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {activeTab === 'Activity' && (
             <div className="space-y-4">
+              {/* Log action buttons */}
+              <div className="flex gap-1.5 flex-wrap">
+                {LOG_TYPES.map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setLogModal(t)}
+                    className="flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+                  >
+                    <span aria-hidden>{LOG_META[t].icon}</span>
+                    {t[0] + t.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
+
               {/* Quick note */}
               <div className="space-y-2">
                 <textarea
@@ -238,6 +254,7 @@ export function DealDetailPanel({ dealId, onClose, onUpdate }: Props) {
                   </button>
                 </div>
               </div>
+
               <ActivityTimeline
                 key={noteKey}
                 relatedId={dealId}
@@ -266,6 +283,20 @@ export function DealDetailPanel({ dealId, onClose, onUpdate }: Props) {
           </div>
         )}
       </div>
+
+      {/* Log activity modal */}
+      {logModal && (
+        <LogActivityModal
+          type={logModal}
+          relatedId={dealId}
+          relatedType="DEAL"
+          onClose={() => setLogModal(null)}
+          onLogged={() => {
+            setLogModal(null)
+            setNoteKey((k) => k + 1)
+          }}
+        />
+      )}
     </>
   )
 }

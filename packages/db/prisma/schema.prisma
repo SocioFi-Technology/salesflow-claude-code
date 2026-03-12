@@ -304,12 +304,15 @@ model Activity {
   relatedType RelatedType
   userId      String?
   createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
 
   user User? @relation(fields: [userId], references: [id])
 
   @@index([relatedId, relatedType])
   @@index([userId])
   @@index([createdAt])
+  @@index([deletedAt])
 }
 
 // ---------------------------------------------------------------------------

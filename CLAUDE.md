@@ -43,7 +43,7 @@ salesflow/
 [x] S7: Pipeline backend
 [x] S8: Pipeline Kanban frontend
 [x] S9: Deal records + deal detail page
-[ ] S10: Notes + Activity timeline
+[x] S10: Notes + Activity timeline
 [ ] S11: Tasks + Reminders
 [ ] S12: Dashboard backend
 [ ] S13: Dashboard frontend
