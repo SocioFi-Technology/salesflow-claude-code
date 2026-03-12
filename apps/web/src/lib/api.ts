@@ -22,7 +22,11 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       _token = null
-      window.location.href = '/login'
+      localStorage.removeItem('sf_token')
+      // Only redirect if not already on the login page
+      if (!window.location.pathname.startsWith('/login')) {
+        window.location.href = '/login'
+      }
     }
     return Promise.reject(error)
   },

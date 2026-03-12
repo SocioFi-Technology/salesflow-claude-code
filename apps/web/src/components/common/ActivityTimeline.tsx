@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, memo } from 'react'
 import { api } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 
@@ -505,7 +505,7 @@ function ActivityRow({ activity: a, currentUserId, currentUserRole, onEdit, onDe
 // ActivityTimeline
 // ---------------------------------------------------------------------------
 
-export function ActivityTimeline({ relatedId, relatedType, className = '' }: Props) {
+export const ActivityTimeline = memo(function ActivityTimeline({ relatedId, relatedType, className = '' }: Props) {
   const { user } = useAuth()
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
@@ -624,4 +624,4 @@ export function ActivityTimeline({ relatedId, relatedType, className = '' }: Pro
       )}
     </>
   )
-}
+})

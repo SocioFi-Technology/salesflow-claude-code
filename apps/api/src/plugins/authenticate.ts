@@ -9,7 +9,7 @@ export async function requireAuth(request: FastifyRequest, reply: FastifyReply) 
   try {
     await request.jwtVerify()
   } catch {
-    reply.code(401).send({ data: null, error: 'Unauthorized' })
+    return reply.code(401).send({ data: null, error: 'Unauthorized' })
   }
 }
 
@@ -21,7 +21,7 @@ export async function requireAuth(request: FastifyRequest, reply: FastifyReply) 
 export function requireRole(roles: Role[]) {
   return async function (request: FastifyRequest, reply: FastifyReply) {
     if (!roles.includes(request.user.role as Role)) {
-      reply.code(403).send({ data: null, error: 'Forbidden' })
+      return reply.code(403).send({ data: null, error: 'Forbidden' })
     }
   }
 }

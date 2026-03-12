@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, memo } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -113,7 +113,7 @@ interface DealCardProps {
   onClick:    () => void
 }
 
-function DealCard({ deal, isDragging = false, onClick }: DealCardProps) {
+const DealCard = memo(function DealCard({ deal, isDragging = false, onClick }: DealCardProps) {
   const days   = daysInStage(deal.stageEnteredAt)
   const sla    = slaStatus(days, deal.stage?.slaDays)
   const badge  = scoreBadge(deal.probability)
@@ -168,7 +168,7 @@ function DealCard({ deal, isDragging = false, onClick }: DealCardProps) {
       </div>
     </div>
   )
-}
+})
 
 // ---------------------------------------------------------------------------
 // DraggableDealCard  (wraps DealCard with dnd-kit draggable)
