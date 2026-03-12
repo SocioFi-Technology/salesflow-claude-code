@@ -5,6 +5,7 @@ import {
 } from 'recharts'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
+import { DraftFollowupModal } from '../components/common/DraftFollowupModal'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -371,51 +372,62 @@ function HotLeadsWidget({
   leads:   DashboardSummary['hotLeads']
   loading: boolean
 }) {
+  const [draftLeadId, setDraftLeadId] = useState<string | null>(null)
+
   return (
-    <WidgetCard title="🔥 Hot Leads">
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-7 w-10 rounded-full" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-3 w-32" />
-                <Skeleton className="h-3 w-20" />
+    <>
+      <WidgetCard title="🔥 Hot Leads">
+        {loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="h-7 w-10 rounded-full" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-32" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="h-6 w-16 rounded" />
               </div>
-              <Skeleton className="h-6 w-16 rounded" />
-            </div>
-          ))}
-        </div>
-      ) : leads.length === 0 ? (
-        <div className="flex h-32 items-center justify-center text-sm text-gray-400">
-          No leads to display
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {leads.map((lead) => (
-            <div key={lead.id} className="flex items-center gap-3 py-1">
-              <span className={`flex-shrink-0 min-w-[36px] px-1.5 py-0.5 rounded-full text-xs font-bold text-center tabular-nums ${scoreClass(lead.score)}`}>
-                {lead.score}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">{lead.name}</p>
-                <p className="text-xs text-gray-400 truncate">
-                  {lead.company ?? 'No company'}
-                  {lead.lastActivity && <> · {timeAgo(lead.lastActivity)}</>}
-                </p>
+            ))}
+          </div>
+        ) : leads.length === 0 ? (
+          <div className="flex h-32 items-center justify-center text-sm text-gray-400">
+            No leads to display
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {leads.map((lead) => (
+              <div key={lead.id} className="flex items-center gap-3 py-1">
+                <span className={`flex-shrink-0 min-w-[36px] px-1.5 py-0.5 rounded-full text-xs font-bold text-center tabular-nums ${scoreClass(lead.score)}`}>
+                  {lead.score}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">{lead.name}</p>
+                  <p className="text-xs text-gray-400 truncate">
+                    {lead.company ?? 'No company'}
+                    {lead.lastActivity && <> · {timeAgo(lead.lastActivity)}</>}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setDraftLeadId(lead.id)}
+                  className="flex-shrink-0 px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors"
+                >
+                  Draft ✦
+                </button>
               </div>
-              <button
-                disabled
-                title="AI Follow-up — coming in S15"
-                className="flex-shrink-0 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-400 cursor-not-allowed select-none"
-              >
-                Draft ✦
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+      </WidgetCard>
+
+      {draftLeadId && (
+        <DraftFollowupModal
+          relatedId={draftLeadId}
+          relatedType="LEAD"
+          onClose={() => setDraftLeadId(null)}
+        />
       )}
-    </WidgetCard>
+    </>
   )
 }
 

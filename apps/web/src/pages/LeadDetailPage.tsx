@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
+import { DraftFollowupModal } from '../components/common/DraftFollowupModal'
 
 // ---------- Types ----------
 
@@ -110,6 +111,7 @@ export default function LeadDetailPage() {
   })
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showDraftModal, setShowDraftModal] = useState(false)
 
   async function fetchLead() {
     setLoading(true)
@@ -258,6 +260,12 @@ export default function LeadDetailPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowDraftModal(true)}
+            className="flex items-center gap-1.5 rounded-md border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
+          >
+            ✨ Draft Follow-up
+          </button>
           {canEdit && !editing && (
             <button
               onClick={() => setEditing(true)}
@@ -491,6 +499,14 @@ export default function LeadDetailPage() {
           )}
         </div>
       </div>
+
+      {showDraftModal && (
+        <DraftFollowupModal
+          relatedId={lead.id}
+          relatedType="LEAD"
+          onClose={() => setShowDraftModal(false)}
+        />
+      )}
     </div>
   )
 }

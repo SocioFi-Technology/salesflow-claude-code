@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { ActivityTimeline } from '../components/common/ActivityTimeline'
 import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../components/common/LogActivityModal'
 import { TaskPanel } from '../components/common/TaskPanel'
+import { DraftFollowupModal } from '../components/common/DraftFollowupModal'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -306,6 +307,7 @@ export default function DealDetailPage() {
   // Activity log modal
   const [logModal, setLogModal] = useState<LogType | null>(null)
   const [activityKey, setActivityKey] = useState(0)
+  const [showDraftModal, setShowDraftModal] = useState(false)
 
   // ------------------------------------------------------------------
   // Data fetching
@@ -789,19 +791,17 @@ export default function DealDetailPage() {
             </div>
           </div>
 
-          {/* Draft Follow-up — stub for S15 */}
+          {/* Draft Follow-up */}
           <div className="rounded-xl border border-gray-200 bg-white shadow-sm px-5 py-4">
             <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
               AI Follow-up
             </h2>
             <button
-              disabled
-              className="w-full rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-400 cursor-not-allowed"
-              title="Coming in S15"
+              onClick={() => setShowDraftModal(true)}
+              className="w-full rounded-md border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-medium text-indigo-700 hover:bg-indigo-100 transition-colors"
             >
               ✨ Draft Follow-up Email
             </button>
-            <p className="mt-1.5 text-xs text-center text-gray-400">Coming in S15</p>
           </div>
 
           {/* Tasks */}
@@ -842,6 +842,14 @@ export default function DealDetailPage() {
             setLogModal(null)
             setActivityKey((k) => k + 1)
           }}
+        />
+      )}
+
+      {showDraftModal && (
+        <DraftFollowupModal
+          relatedId={deal.id}
+          relatedType="DEAL"
+          onClose={() => setShowDraftModal(false)}
         />
       )}
     </div>

@@ -19,6 +19,7 @@ import { activityRoutes }      from './modules/activities/activities.routes.js'
 import { taskRoutes }           from './modules/tasks/tasks.routes.js'
 import { notificationRoutes }   from './modules/notifications/notifications.routes.js'
 import { dashboardRoutes }      from './modules/dashboard/dashboard.routes.js'
+import { aiRoutes }             from './modules/ai/ai.routes.js'
 import { startOverdueCron }     from './jobs/overdueTasks.js'
 
 export async function buildApp() {
@@ -66,6 +67,7 @@ export async function buildApp() {
   await app.register(taskRoutes,        { prefix: '/api/tasks'         })
   await app.register(notificationRoutes,{ prefix: '/api/notifications' })
   await app.register(dashboardRoutes,   { prefix: '/api/dashboard'     })
+  await app.register(aiRoutes,          { prefix: '/api/ai'            })
 
   // Start background jobs
   startOverdueCron()

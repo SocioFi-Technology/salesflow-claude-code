@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { ActivityTimeline } from '../components/common/ActivityTimeline'
 import { LogActivityModal, LOG_TYPES, LOG_META, type LogType } from '../components/common/LogActivityModal'
 import { TaskPanel } from '../components/common/TaskPanel'
+import { DraftFollowupModal } from '../components/common/DraftFollowupModal'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -139,6 +140,7 @@ export default function ContactDetailPage() {
   const [savingNote, setSavingNote] = useState(false)
   const [logModal, setLogModal] = useState<LogType | null>(null)
   const [activityKey, setActivityKey] = useState(0)
+  const [showDraftModal, setShowDraftModal] = useState(false)
 
   // tag management
   const [newTag, setNewTag] = useState('')
@@ -311,11 +313,10 @@ export default function ContactDetailPage() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            disabled
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-purple-200 text-purple-400 cursor-not-allowed opacity-60"
-            title="Available in a future release"
+            onClick={() => setShowDraftModal(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
           >
-            🤖 Draft Follow-up
+            ✨ Draft Follow-up
           </button>
           {!editing && (
             <button
@@ -601,6 +602,14 @@ export default function ContactDetailPage() {
             setLogModal(null)
             setActivityKey((k) => k + 1)
           }}
+        />
+      )}
+
+      {showDraftModal && (
+        <DraftFollowupModal
+          relatedId={contact.id}
+          relatedType="CONTACT"
+          onClose={() => setShowDraftModal(false)}
         />
       )}
     </div>

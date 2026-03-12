@@ -48,7 +48,7 @@ salesflow/
 [x] S12: Dashboard backend
 [x] S13: Dashboard frontend
 [x] S14: AI Lead Scoring
-[ ] S15: AI Follow-up Drafting
+[x] S15: AI Follow-up Drafting
 [ ] S16: Settings + Admin panel
 [ ] S17: QA + bug fixes
 [ ] S18: Docker + Deploy
