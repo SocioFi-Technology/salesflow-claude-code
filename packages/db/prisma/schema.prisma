@@ -113,6 +113,7 @@ model User {
   assignedTasks Task[]     @relation("TaskAssignee")
   createdTasks  Task[]     @relation("TaskCreator")
   aiDrafts      AIDraft[]
+  forms         Form[]     @relation("FormAssignTo")
 
   @@index([email])
   @@index([deletedAt])
@@ -336,6 +337,27 @@ model Task {
   @@index([assigneeId])
   @@index([relatedId, relatedType])
   @@index([dueAt])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Embeddable Web Form
+// ---------------------------------------------------------------------------
+
+model Form {
+  id          String    @id @default(cuid())
+  title       String
+  fields      Json      @default("[]")   // FormFieldConfig[]
+  redirectUrl String?                    // on submit success, redirect to this URL
+  assignToId  String?                    // null = round-robin
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  assignTo User? @relation("FormAssignTo", fields: [assignToId], references: [id])
+
+  @@index([isActive])
   @@index([deletedAt])
 }
 

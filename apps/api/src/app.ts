@@ -7,6 +7,8 @@ import rateLimit from '@fastify/rate-limit'
 import { healthRoutes } from './routes/health.js'
 import { authRoutes } from './routes/auth.js'
 import { leadRoutes } from './modules/leads/leads.routes.js'
+import { formRoutes } from './modules/forms/forms.routes.js'
+import { formPublicRoutes } from './modules/forms/forms.public.routes.js'
 
 export async function buildApp() {
   const app = Fastify({
@@ -19,9 +21,14 @@ export async function buildApp() {
   })
 
   // Security
-  await app.register(helmet)
+  await app.register(helmet, {
+    // Allow the embed page to load in iframes on external domains
+    crossOriginEmbedderPolicy: false,
+  })
   await app.register(cors, {
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    // Accept all origins: public embed endpoints need *, authed endpoints
+    // are protected by JWT (not cookies) so open CORS is safe here.
+    origin: true,
     credentials: true,
   })
   await app.register(rateLimit, { max: 200, timeWindow: '1 minute' })
@@ -36,6 +43,8 @@ export async function buildApp() {
   await app.register(healthRoutes, { prefix: '/api' })
   await app.register(authRoutes, { prefix: '/api/auth' })
   await app.register(leadRoutes, { prefix: '/api/leads' })
+  await app.register(formRoutes, { prefix: '/api/forms' })
+  await app.register(formPublicRoutes, { prefix: '/api/public/forms' })
 
   // Global error handler — uniform { data, error } envelope
   app.setErrorHandler((error, _req, reply) => {

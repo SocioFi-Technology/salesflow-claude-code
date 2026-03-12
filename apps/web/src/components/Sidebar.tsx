@@ -13,6 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Pipeline', to: '/pipeline' },
   { label: 'Contacts', to: '/contacts' },
   { label: 'Tasks', to: '/tasks' },
+  { label: 'Forms', to: '/forms', adminOnly: true },
 ]
 
 export function Sidebar() {

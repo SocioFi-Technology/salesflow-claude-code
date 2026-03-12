@@ -12,7 +12,8 @@
       "mcp__filesystem__write_file",
       "Bash(node -e \"const p = require\\(''''./apps/web/package.json''''\\); console.log\\(JSON.stringify\\({deps: p.dependencies, devDeps: p.devDependencies}, null, 2\\)\\)\")",
       "mcp__filesystem__edit_file",
-      "Bash(pnpm --filter @salesflow/api typecheck)"
+      "Bash(pnpm --filter @salesflow/api typecheck)",
+      "Bash(ls \"D:\\\\work\\\\salesflow\\\\.claude\\\\worktrees\\\\goofy-bhaskara\\\\apps\\\\api\\\\src\\\\modules\"\" && ls \"D:worksalesflow.claudeworktreesgoofy-bhaskaraappsapisrcplugins\"\")"
     ]
   },
   "enabledMcpjsonServers": [

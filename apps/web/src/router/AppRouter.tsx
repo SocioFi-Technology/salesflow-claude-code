@@ -8,12 +8,17 @@ import LeadDetailPage from '../pages/LeadDetailPage'
 import PipelinePage from '../pages/PipelinePage'
 import ContactsPage from '../pages/ContactsPage'
 import TasksPage from '../pages/TasksPage'
+import FormsPage from '../pages/FormsPage'
+import EmbedFormPage from '../pages/EmbedFormPage'
 
 export function AppRouter() {
   return (
     <Routes>
       {/* Public */}
       <Route path="/login" element={<LoginPage />} />
+
+      {/* Public embed — no auth, no AppShell */}
+      <Route path="/embed/:formId" element={<EmbedFormPage />} />
 
       {/* Protected — wrapped in AppShell (sidebar + layout) */}
       <Route element={<ProtectedRoute />}>
@@ -24,6 +29,7 @@ export function AppRouter() {
           <Route path="/pipeline" element={<PipelinePage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/forms" element={<FormsPage />} />
         </Route>
       </Route>
 
