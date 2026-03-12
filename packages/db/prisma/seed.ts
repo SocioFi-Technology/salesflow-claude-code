@@ -66,21 +66,24 @@ async function main() {
     })
   }
 
-  // Sample pipeline
-  let pipeline = await prisma.pipeline.findFirst({ where: { isDefault: true } })
+  // Sales Pipeline — idempotent: skip if canonical pipeline already exists
+  let pipeline = await prisma.pipeline.findFirst({ where: { name: 'Sales Pipeline' } })
   if (!pipeline) {
+    // Remove any stale default flag before creating the canonical pipeline
+    await prisma.pipeline.updateMany({ where: { isDefault: true }, data: { isDefault: false } })
     pipeline = await prisma.pipeline.create({
       data: {
-        name: 'Default Pipeline',
+        name: 'Sales Pipeline',
         isDefault: true,
         stages: {
           create: [
-            { name: 'Prospecting', probability: 10, order: 1, color: '#94a3b8' },
-            { name: 'Qualification', probability: 25, order: 2, color: '#60a5fa' },
-            { name: 'Proposal', probability: 50, order: 3, color: '#f59e0b' },
-            { name: 'Negotiation', probability: 75, order: 4, color: '#f97316' },
-            { name: 'Closed Won', probability: 100, order: 5, color: '#22c55e' },
-            { name: 'Closed Lost', probability: 0, order: 6, color: '#ef4444' },
+            { name: 'Lead In',       probability: 10,  order: 1, color: '#94a3b8' },
+            { name: 'Contacted',     probability: 20,  order: 2, color: '#60a5fa' },
+            { name: 'Qualified',     probability: 40,  order: 3, color: '#818cf8' },
+            { name: 'Proposal Sent', probability: 60,  order: 4, color: '#f59e0b' },
+            { name: 'Negotiation',   probability: 75,  order: 5, color: '#f97316' },
+            { name: 'Closed Won',    probability: 100, order: 6, color: '#22c55e' },
+            { name: 'Closed Lost',   probability: 0,   order: 7, color: '#ef4444' },
           ],
         },
       },
