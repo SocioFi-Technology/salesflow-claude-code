@@ -45,7 +45,7 @@ salesflow/
 [x] S9: Deal records + deal detail page
 [x] S10: Notes + Activity timeline
 [x] S11: Tasks + Reminders
-[ ] S12: Dashboard backend
+[x] S12: Dashboard backend
 [ ] S13: Dashboard frontend
 [ ] S14: AI Lead Scoring
 [ ] S15: AI Follow-up Drafting
