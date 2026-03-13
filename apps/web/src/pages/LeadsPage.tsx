@@ -150,7 +150,7 @@ function Pagination({ meta, onPage }: { meta: PaginationMeta; onPage: (p: number
             <button
               key={p}
               onClick={() => onPage(p as number)}
-              className={`h-7 w-7 rounded text-sm ${page === p ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`h-7 w-7 rounded text-sm ${page === p ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
               {p}
             </button>
@@ -286,7 +286,7 @@ export default function LeadsPage() {
           </button>
           <button
             onClick={() => setShowQuickAdd(true)}
-            className="flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+            className="flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -307,14 +307,14 @@ export default function LeadsPage() {
             placeholder="Search name, email, company…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-56"
+            className="rounded-md border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-56"
           />
         </div>
 
         <select
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1) }}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
           <option value="">All Statuses</option>
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -323,7 +323,7 @@ export default function LeadsPage() {
         <select
           value={source}
           onChange={(e) => { setSource(e.target.value); setPage(1) }}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
           <option value="">All Sources</option>
           {SOURCES.map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
@@ -333,7 +333,7 @@ export default function LeadsPage() {
           <select
             value={assignedTo}
             onChange={(e) => { setAssignedTo(e.target.value); setPage(1) }}
-            className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
             <option value="">All Assignees</option>
             <option value="me">Assigned to Me</option>
@@ -349,7 +349,7 @@ export default function LeadsPage() {
               max={100}
               value={scoreMin}
               onChange={(e) => { setScoreMin(Number(e.target.value)); setPage(1) }}
-              className="w-20 accent-blue-600"
+              className="w-20 accent-indigo-600"
             />
             <span className="text-xs text-gray-600 w-6 text-center">{scoreMin}</span>
           </div>
@@ -361,7 +361,7 @@ export default function LeadsPage() {
               max={100}
               value={scoreMax}
               onChange={(e) => { setScoreMax(Number(e.target.value)); setPage(1) }}
-              className="w-20 accent-blue-600"
+              className="w-20 accent-indigo-600"
             />
             <span className="text-xs text-gray-600 w-6 text-center">{scoreMax}</span>
           </div>
@@ -385,7 +385,7 @@ export default function LeadsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
           </div>
         ) : leads.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">

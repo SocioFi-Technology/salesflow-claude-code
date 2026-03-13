@@ -225,7 +225,7 @@ function GroupSection({ label, tasks, color, canAct, onComplete, onDelete, colla
 
 type Tab = 'my' | 'team'
 
-export function TasksPage() {
+export default function TasksPage() {
   const { user } = useAuth()
   const [tab,        setTab]        = useState<Tab>('my')
   const [tasks,      setTasks]      = useState<Task[]>([])

@@ -114,7 +114,7 @@ function StagesTab() {
     setLoading(true)
     try {
       const res = await api.get('/pipelines')
-      const list = (res.data as Pipeline[]) ?? []
+      const list = (res.data as { data: Pipeline[] }).data ?? []
       setPipelines(list)
       if (list.length && !activePipeline) setActivePipeline(list[0].id)
     } finally {
@@ -364,7 +364,7 @@ function LeadSourcesTab() {
 
   useEffect(() => {
     api.get('/settings/lead-sources').then((res) => {
-      const raw: string[] = res.data ?? []
+      const raw: string[] = (res.data as { data: string[] }).data ?? []
       setSources(raw.map((l) => ({ label: l, enabled: true })))
       setLoading(false)
     })
@@ -465,7 +465,7 @@ function UsersTab() {
 
   const load = useCallback(async () => {
     const res = await api.get('/settings/users')
-    setUsers(res.data ?? [])
+    setUsers((res.data as { data: UserRow[] }).data ?? [])
     setLoading(false)
   }, [])
 
@@ -607,7 +607,8 @@ function ScoringWeightsTab() {
 
   useEffect(() => {
     api.get('/settings/scoring-weights').then((res) => {
-      if (res.data) setWeights(res.data as ScoringWeights)
+      const w = (res.data as { data: ScoringWeights }).data
+      if (w) setWeights(w)
       setLoading(false)
     })
   }, [])
@@ -706,7 +707,7 @@ function EmbedApiTab() {
 
   const load = useCallback(async () => {
     const res = await api.get('/settings/api-keys')
-    setKeys(res.data ?? [])
+    setKeys((res.data as { data: ApiKeyRow[] }).data ?? [])
     setLoading(false)
   }, [])
 
@@ -717,7 +718,7 @@ function EmbedApiTab() {
     setCreating(true)
     try {
       const res = await api.post('/settings/api-keys', { name: newKeyName.trim() })
-      setNewKeyVal((res.data as ApiKeyRow).key ?? null)
+      setNewKeyVal((res.data as { data: ApiKeyRow }).data.key ?? null)
       setNewKeyName('')
       await load()
     } finally {

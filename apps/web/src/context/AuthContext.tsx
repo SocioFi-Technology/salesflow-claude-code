@@ -8,6 +8,7 @@ const TOKEN_KEY = 'sf_token'
 interface AuthContextValue {
   user: User | null
   token: string | null
+  isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => void
 }
@@ -17,6 +18,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY))
+  const [isLoading, setIsLoading] = useState<boolean>(() => !!localStorage.getItem(TOKEN_KEY))
   const navigate = useNavigate()
 
   // Restore user from stored token on mount (page refresh)
@@ -35,6 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(TOKEN_KEY)
         setToken(null)
         setAuthToken(null)
+      })
+      .finally(() => {
+        setIsLoading(false)
       })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [navigate])
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

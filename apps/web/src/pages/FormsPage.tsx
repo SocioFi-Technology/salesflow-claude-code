@@ -114,7 +114,7 @@ function NewFormModal({ onClose, onCreated }: NewFormModalProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Contact Us"
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
@@ -127,7 +127,7 @@ function NewFormModal({ onClose, onCreated }: NewFormModalProps) {
               value={redirectUrl}
               onChange={(e) => setRedirectUrl(e.target.value)}
               placeholder="https://yoursite.com/thank-you"
-              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <p className="mt-1 text-xs text-gray-500">
               After submission, redirect the visitor to this URL instead of showing the success message.
@@ -149,7 +149,7 @@ function NewFormModal({ onClose, onCreated }: NewFormModalProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {submitting ? 'Creating…' : 'Create Form'}
             </button>
@@ -227,11 +227,11 @@ function SnippetModal({ form, onClose }: SnippetModalProps) {
             </button>
           </div>
 
-          <div className="mt-4 rounded-lg bg-blue-50 border border-blue-100 px-4 py-3">
-            <p className="text-xs text-blue-800 font-medium mb-1">Dark mode</p>
-            <p className="text-xs text-blue-700">
-              Append <code className="bg-blue-100 rounded px-1">?theme=dark</code> to the{' '}
-              <code className="bg-blue-100 rounded px-1">i.src</code> URL to use the dark colour scheme.
+          <div className="mt-4 rounded-lg bg-indigo-50 border border-indigo-100 px-4 py-3">
+            <p className="text-xs text-indigo-800 font-medium mb-1">Dark mode</p>
+            <p className="text-xs text-indigo-700">
+              Append <code className="bg-indigo-100 rounded px-1">?theme=dark</code> to the{' '}
+              <code className="bg-indigo-100 rounded px-1">i.src</code> URL to use the dark colour scheme.
             </p>
           </div>
         </div>
@@ -307,7 +307,7 @@ export default function FormsPage() {
   const canManage = user?.role === 'ADMIN' || user?.role === 'MANAGER'
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 px-6 py-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -319,7 +319,7 @@ export default function FormsPage() {
         {canManage && (
           <button
             onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition-colors"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -333,7 +333,7 @@ export default function FormsPage() {
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         {loading ? (
           <div className="flex justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-500" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
           </div>
         ) : loadError ? (
           <div className="px-6 py-12 text-center text-sm text-red-600">{loadError}</div>
