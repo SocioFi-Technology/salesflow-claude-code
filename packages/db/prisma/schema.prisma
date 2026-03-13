@@ -1,0 +1,453 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  MANAGER
+  REP
+  VIEWER
+}
+
+enum AccountSize {
+  SOLO
+  SMALL    // 2–10
+  MEDIUM   // 11–100
+  LARGE    // 101–1000
+  ENTERPRISE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  UNQUALIFIED
+  CONVERTED
+}
+
+enum LeadSource {
+  WEBSITE
+  COLD_OUTREACH
+  REFERRAL
+  SOCIAL_MEDIA
+  EVENT
+  PAID_AD
+  PARTNER
+  OTHER
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  EMAIL
+  MEETING
+  STATUS_CHANGE
+  SCORE_CHANGE
+  AI_DRAFT
+  TASK_COMPLETED
+}
+
+enum ActivityDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum RelatedType {
+  LEAD
+  DEAL
+  CONTACT
+  ACCOUNT
+}
+
+enum TaskPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+  OVERDUE
+}
+
+enum TaskRecurrence {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum NotificationType {
+  TASK_OVERDUE
+  TASK_ASSIGNED
+  TASK_COMPLETED
+  MENTION
+}
+
+// ---------------------------------------------------------------------------
+// User & Auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  password    String
+  firstName   String
+  lastName    String
+  role        Role      @default(REP)
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  // Relations
+  assignedLeads Lead[]         @relation("AssignedLeads")
+  ownedDeals    Deal[]         @relation("DealOwner")
+  activities    Activity[]
+  assignedTasks Task[]         @relation("TaskAssignee")
+  createdTasks  Task[]         @relation("TaskCreator")
+  aiDrafts      AIDraft[]
+  apiKeys       ApiKey[]
+  forms         Form[]         @relation("FormAssignTo")
+  notifications Notification[]
+
+  @@index([email])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Account (Company)
+// ---------------------------------------------------------------------------
+
+model Account {
+  id        String      @id @default(cuid())
+  name      String
+  domain    String?     @unique
+  industry  String?
+  website   String?
+  phone     String?
+  address   String?
+  size      AccountSize?
+  location  String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  deletedAt DateTime?
+
+  contacts  Contact[]
+  leads     Lead[]
+  deals     Deal[]
+
+  @@index([name])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Contact
+// ---------------------------------------------------------------------------
+
+model Contact {
+  id               String    @id @default(cuid())
+  firstName        String
+  lastName         String
+  phone            String?
+  jobTitle         String?
+  accountId        String?
+  tags             String[]
+  preferredChannel String?
+  timezone         String?
+  optOut           Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  account  Account?       @relation(fields: [accountId], references: [id])
+  emails   ContactEmail[]
+  leads    Lead[]
+  deals    Deal[]
+
+  @@index([accountId])
+  @@index([deletedAt])
+}
+
+model ContactEmail {
+  id        String  @id @default(cuid())
+  contactId String
+  email     String  @unique
+  isPrimary Boolean @default(false)
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([email])
+}
+
+// ---------------------------------------------------------------------------
+// Lead
+// ---------------------------------------------------------------------------
+
+model Lead {
+  id           String      @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String
+  phone        String?
+  company      String?
+  jobTitle     String?
+  source       LeadSource?
+  status       LeadStatus  @default(NEW)
+  score        Int         @default(0)   // 0–100
+  customFields Json?
+  assignedToId String?
+  accountId    String?
+  contactId    String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deletedAt    DateTime?
+
+  assignedTo User?     @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  account    Account?  @relation(fields: [accountId], references: [id])
+  contact    Contact?  @relation(fields: [contactId], references: [id])
+  deals      Deal[]
+
+  @@index([email])
+  @@index([status])
+  @@index([score])
+  @@index([assignedToId])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline & Stage
+// ---------------------------------------------------------------------------
+
+model Pipeline {
+  id        String   @id @default(cuid())
+  name      String
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  stages Stage[]
+  deals  Deal[]
+
+  @@index([isDefault])
+}
+
+model Stage {
+  id          String    @id @default(cuid())
+  pipelineId  String
+  name        String
+  probability Int       @default(0)   // 0–100
+  order       Int
+  color       String?
+  slaDays     Int?
+  archivedAt  DateTime?
+
+  pipeline Pipeline @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  deals    Deal[]
+
+  @@index([pipelineId])
+  @@index([order])
+}
+
+// ---------------------------------------------------------------------------
+// Deal
+// ---------------------------------------------------------------------------
+
+model Deal {
+  id                String    @id @default(cuid())
+  title             String
+  value             Decimal   @default(0) @db.Decimal(15, 2)
+  currency          String    @default("USD")
+  probability       Int       @default(0)   // 0–100
+  contactId         String
+  leadId            String?
+  accountId         String?
+  pipelineId        String?
+  stageId           String?
+  ownerId           String?
+  stageEnteredAt    DateTime?
+  expectedCloseDate DateTime?
+  closedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  contact  Contact   @relation(fields: [contactId], references: [id])
+  lead     Lead?     @relation(fields: [leadId], references: [id])
+  account  Account?  @relation(fields: [accountId], references: [id])
+  pipeline Pipeline? @relation(fields: [pipelineId], references: [id])
+  stage    Stage?    @relation(fields: [stageId], references: [id])
+  owner    User?     @relation("DealOwner", fields: [ownerId], references: [id])
+
+  @@index([contactId])
+  @@index([stageId])
+  @@index([ownerId])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Activity (Notes, Calls, Emails, System events)
+// ---------------------------------------------------------------------------
+
+model Activity {
+  id          String             @id @default(cuid())
+  type        ActivityType
+  direction   ActivityDirection?
+  body        String?
+  metadata    Json?
+  relatedId   String
+  relatedType RelatedType
+  userId      String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([relatedId, relatedType])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Task
+// ---------------------------------------------------------------------------
+
+model Task {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  priority    TaskPriority   @default(MEDIUM)
+  status      TaskStatus     @default(PENDING)
+  recurrence  TaskRecurrence @default(NONE)
+  dueAt       DateTime?
+  completedAt DateTime?
+  relatedId   String?
+  relatedType RelatedType?
+  assigneeId  String?
+  creatorId   String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  deletedAt   DateTime?
+
+  assignee User? @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator  User? @relation("TaskCreator", fields: [creatorId], references: [id])
+
+  @@index([assigneeId])
+  @@index([relatedId, relatedType])
+  @@index([dueAt])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Embeddable Web Form
+// ---------------------------------------------------------------------------
+
+model Form {
+  id          String    @id @default(cuid())
+  title       String
+  fields      Json      @default("[]")   // FormFieldConfig[]
+  redirectUrl String?                    // on submit success, redirect to this URL
+  assignToId  String?                    // null = round-robin
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  assignTo User? @relation("FormAssignTo", fields: [assignToId], references: [id])
+
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Notification
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String?
+  relatedId String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// AI Draft (follow-up emails, summaries — NEVER auto-sent)
+// ---------------------------------------------------------------------------
+
+model AIDraft {
+  id            String    @id @default(cuid())
+  relatedId     String
+  relatedType   RelatedType
+  userId        String?
+  tone          String?
+  promptContext Json?
+  subject       String?
+  body          String
+  rating        Int?      // 1–5 user feedback
+  usedAt        DateTime? // null = not yet used; set only after explicit human action
+  createdAt     DateTime  @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([relatedId, relatedType])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Settings (generic key-value config store)
+// ---------------------------------------------------------------------------
+
+model Settings {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// ApiKey (hashed API keys for external integrations)
+// ---------------------------------------------------------------------------
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyPrefix  String    @unique
+  keyHash    String
+  userId     String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
